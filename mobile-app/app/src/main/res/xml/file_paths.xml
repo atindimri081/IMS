@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="pdf_cache" path="invoices/" />
+    <cache-path name="statement_cache" path="statements/" />
+    <files-path name="pdf_files" path="invoices/" />
+    <files-path name="statement_files" path="statements/" />
+    <files-path name="imports" path="imports/" />
+    <external-files-path name="ext_pdf_files" path="invoices/" />
+    <external-files-path name="ext_statement_files" path="statements/" />
+</paths>

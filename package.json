@@ -1,0 +1,16 @@
+{
+  "name": "ims-root",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Industrial Mould Supplies (IMS) - Enterprise Resource Planning & Inventory Management System",
+  "scripts": {
+    "start:backend": "node backend/src/index.js",
+    "dev:backend": "node --watch backend/src/index.js",
+    "init:db": "node backend/src/db/init.js",
+    "dev:web": "npm run dev --prefix web-app",
+    "build:web": "npm run build --prefix web-app",
+    "test:mobile": "cd mobile-app && ./gradlew testDebugUnitTest",
+    "build:mobile": "cd mobile-app && ./gradlew assembleDebug",
+    "test:backend": "node --test backend/tests/*.test.js"
+  }
+}

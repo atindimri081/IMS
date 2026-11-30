@@ -1,0 +1,217 @@
+<USER_REQUEST>
+# IMS — Product Catalogue Restructuring: Parent Categories, Subcategories & Complete Product Entry
+
+Implement a proper hierarchical product catalogue in the existing IMS Android application.
+
+**This is a high-priority inventory change.** The current flat category structure must be replaced with a Parent Category → Subcategory → Product Variant structure. Use the complete product list supplied with this prompt as the source of truth.
+
+Do not merely create a visual grouping. Implement the hierarchy properly in the database, repositories, ViewModels and UI.
+
+## 1. New Catalogue Structure
+
+Use these four parent categories:
+
+### A. Sprew Bush
+- Create subcategories based on the product diameter/size grouping in the supplied catalogue.
+- Each size variant (e.g. 12x40, 12x50, 12x65) must be an individual product under its appropriate subcategory.
+
+### B. Ejector Pin
+- Create diameter-based subcategories from the supplied catalogue.
+- Each individual size variant (e.g. 1x100, 1.5x100, 3x125) must be a separate product under its appropriate subcategory.
+- Do not merge different lengths or diameters into one product.
+
+### C. Spring
+Create these subcategories:
+- Green
+- Blue
+- Red
+- Yellow
+- VL Green
+
+Each spring size must be an individual product under its corresponding colour/type subcategory.
+
+### D. Parting Lock
+Create the appropriate size-based subcategories:
+- 12mm
+- 16mm
+- 20mm
+- 25mm M10
+- 25mm M12
+
+Each supplied product must be individually represented.
+
+**Important:** The previous fixed list of 14 flat categories is superseded by this new hierarchy. Spring Yellow and VL Green must be included. Do not retain the old flat category restrictions.
+
+## 2. Product Data Entry
+
+Use the complete catalogue supplied alongside this prompt.
+
+For every product, preserve:
+- Exact product name/size.
+- Correct parent category.
+- Correct subcategory.
+- Available stock quantity.
+- Selling price.
+- Any original notes or review flags.
+
+### Selling price rules
+- Every number inside parentheses in the supplied catalogue represents the product's **selling price in INR (₹)**.
+- Store selling prices using the existing integer-paise money convention.
+- Do not interpret these numbers as purchase prices or cost prices.
+- Do not invent missing prices. Leave them unset where unavailable.
+
+### Stock quantity rules
+- Preserve every supplied quantity exactly.
+- Zero stock must remain zero.
+- Missing quantities must remain unspecified and must not be converted into zero.
+- Where the original quantity is written as a combined value, such as `12+17`, preserve the original notation as a note or source value. Do not silently assume its meaning or calculate a replacement quantity.
+
+### Review flags
+Some catalogue entries contain the word `check` beside their price or quantity.
+
+- Preserve these entries.
+- Add a review-required flag or equivalent product note.
+- Make these products visibly identifiable for later verification.
+- Do not remove the flag just because the product has been imported.
+
+Malformed or incomplete source entries must be preserved as unresolved data for review. Do not guess missing digits, prices or quantities.
+
+## 3. Database and Architecture
+
+Inspect the existing Room schema before making changes.
+
+Implement a proper relational hierarchy, preferably:
+
+- `product_categories` — parent categories.
+- `product_subcategories` — subcategories linked to parent categories.
+- `items` — individual product variants linked to subcategories.
+
+Adapt naming to the existing codebase if equivalent entities already exist.
+
+Requirements:
+- Use stable primary keys and proper foreign keys.
+- Enforce valid parent/subcategory relationships.
+- Add indexes for frequently used category and subcategory queries.
+- Keep product IDs stable wherever possible.
+- Use explicit Room migrations.
+- Never use destructive database migration.
+- Preserve existing stock movements, customer records, invoices, payments and ledger history.
+- Do not delete existing products or recreate them in a way that breaks their historical references.
+- Migrate existing products into the appropriate new hierarchy wherever their category can be identified reliably.
+- Keep unmatched legacy records intact and mark them for classification rather than deleting them.
+
+Do not change the existing financial or inventory architecture unnecessarily.
+
+## 4. Inventory Screen Changes
+
+Update the Inventory screen to support the hierarchy.
+
+Expected browsing flow:
+
+1. Display parent categories.
+2. Selecting a parent category displays its subcategories.
+3. Selecting a subcategory displays its individual product variants.
+4. Selecting a product opens its existing product detail screen.
+
+Add:
+- Product search across all categories and subcategories.
+- Parent category filtering.
+- Subcategory filtering.
+- Stock quantity visibility.
+- Selling price visibility.
+- Low-stock indicators using the existing threshold logic.
+- Review-required indicator for products marked `check`.
+
+Keep the interface compact, clean and mobile-friendly. Follow the existing light and dark themes and centralized Material3 colour system.
+
+## 5. Add/Edit Product
+
+Update the existing product creation and editing flow.
+
+Fields should include:
+- Parent category.
+- Subcategory, filtered by selected parent category.
+- Product variant/name.
+- Optional SKU.
+- Unit.
+- Selling price.
+- Existing cost price field, if already supported, must remain separate from selling price.
+- Opening stock quantity.
+- Low-stock threshold.
+- Optional description/notes.
+- Review-required flag where applicable.
+
+Changing the parent category must reset or validate the selected subcategory.
+
+Do not allow a product to be saved with a subcategory belonging to a different parent category.
+
+## 6. Existing Inventory Integrity
+
+This restructuring must not corrupt existing inventory.
+
+- Do not reset existing stock quantities.
+- Do not create duplicate products during migration.
+- Do not generate duplicate opening stock movements.
+- Do not modify historical stock movements.
+- Preserve all invoice and stock movement references.
+- Keep `stock_movements` as the source of truth and `items.current_stock_qty` as the existing cached value.
+- Continue using milli-units for fractional quantities.
+- Preserve existing reconciliation behaviour.
+
+The newly supplied catalogue must be imported only once. Add appropriate duplicate protection so rerunning the import does not create duplicate products or stock movements.
+
+## 7. Catalogue Import Safety
+
+Before inserting the catalogue:
+- Check whether equivalent products already exist.
+- Match using stable identifiers where available and carefully validated product/category/variant combinations otherwise.
+- Do not overwrite existing stock or selling prices blindly.
+- Do not add opening stock movements for products that already have inventory history.
+- Keep unresolved or ambiguous entries in a review state.
+
+If a source row cannot be safely classified, preserve it for manual review instead of guessing.
+
+## 8. Scope Restrictions
+
+- Do not redesign unrelated screens.
+- Do not modify customer management, ledger, payment, invoice or AI import functionality except where required for compatibility.
+- Do not change the existing five bottom navigation tabs: Home, Inventory, Customers, Ledger and More.
+- Do not change the INR paise storage convention.
+- Do not remove the existing dark/light/system theme support.
+- Do not modify or delete `legacy_desktop_backup/`.
+- Do not upgrade the Android toolchain or dependencies unnecessarily.
+
+## 9. Testing and Build
+
+Perform normal implementation checks:
+- Room migration tests.
+- Parent/subcategory relationship tests.
+- Product creation and editing tests.
+- Catalogue import and duplicate protection tests.
+- Stock preservation tests.
+- Selling price conversion tests.
+- Missing-value and review-flag tests.
+- Inventory search and filtering tests.
+- Existing stock movement and invoice compatibility tests.
+
+Run the relevant unit tests and build the debug APK.
+
+Do not spend excessive time on repetitive verification loops. Fix genuine implementation or build errors and report any unresolved issue honestly.
+
+## 10. Final Report
+
+Report:
+1. Database changes and migration version.
+2. Final parent categories and subcategories created.
+3. Number of products imported.
+4. Number of products requiring review.
+5. Number of products with missing selling prices or quantities.
+6. How existing products and stock history were preserved.
+7. Tests executed and results.
+8. Final APK location.
+
+**Priority:** Correct catalogue data, reliable hierarchy, and preservation of existing inventory are more important than visual polish. Do not silently discard or invent any catalogue information.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-23T11:43:18+05:30.
+</ADDITIONAL_METADATA>

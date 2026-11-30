@@ -1,0 +1,65 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment and sensitive keys
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+backend/.env
+!*.env.example
+
+# Android & Gradle
+.gradle/
+**/build/
+mobile-app/local.properties
+local.properties
+*.apk
+*.aab
+*.hprof
+*.jks
+*.keystore
+.kotlin/
+captures/
+
+# Build outputs
+dist/
+dist-ssr/
+*.log
+
+# Databases & local snapshots
+*.db
+*.db-shm
+*.db-wal
+live_db.db*
+backend/data/
+
+# IDE and Editor files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Python & Legacy
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+venv/
+.venv/

@@ -1,0 +1,11 @@
+{
+  "name": "ims-root",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:backend": "cd backend && .venv\\Scripts\\python.exe main.py",
+    "build:frontend": "npm run build --prefix frontend",
+    "test:backend": "cd backend && .venv\\Scripts\\pytest.exe -v"
+  }
+}

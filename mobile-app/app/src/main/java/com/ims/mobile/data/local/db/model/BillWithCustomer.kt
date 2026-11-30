@@ -1,0 +1,30 @@
+package com.ims.mobile.data.local.db.model
+
+data class BillWithCustomer(
+    val id: Long,
+    val invoiceNumber: String,
+    val customerId: Long,
+    val customerName: String,
+    val customerPhone: String?,
+    val invoiceDate: Long,
+    val dueDate: Long?,
+    val status: String,
+    val subtotalPaise: Long,
+    val discountPaise: Long,
+    val taxPaise: Long,
+    val taxableAmountPaise: Long = 0L,
+    val cgstPaise: Long = 0L,
+    val sgstPaise: Long = 0L,
+    val igstPaise: Long = 0L,
+    val roundOffPaise: Long = 0L,
+    val totalAmountPaise: Long,
+    val paidAmountPaise: Long,
+    val placeOfSupplyState: String = "Uttar Pradesh",
+    val placeOfSupplyCode: String = "09",
+    val isInterState: Boolean = false,
+    val customerGstin: String? = null,
+    val notes: String?,
+    val pdfFilePath: String?,
+    val createdAt: Long,
+    val updatedAt: Long
+)
